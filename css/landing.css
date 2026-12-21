@@ -194,6 +194,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* Pricing */
 .pricing { padding-top: var(--section); }
+#precio { scroll-margin-top: 160px; } /* clears the sticky nav and the box padding */
 .pricing__box {
   border-radius: 28px; background: linear-gradient(180deg, #17171d, #111115); border: 1px solid var(--line);
   padding: clamp(36px, 6vw, 80px);
