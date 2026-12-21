@@ -188,14 +188,38 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Features */
-.features { padding-top: var(--section); display: flex; flex-direction: column; gap: var(--section); }
-.feature { display: flex; flex-wrap: wrap; gap: var(--block) clamp(48px, 7vw, 96px); align-items: center; }
-.feature--flip { flex-wrap: wrap-reverse; }
-.feature__copy { flex: 1 1 380px; }
+.features { position: relative; padding-top: clamp(72px, 8vw, 104px); }
+.features__title { font-size: clamp(36px, 5vw, 64px); line-height: 1.06; letter-spacing: -0.04em; font-weight: 700; margin-bottom: var(--block); }
+
+/* Timeline: rail on the left when stacked, centered from 900px. --t (0..1) fills it. */
+.timeline { --rail: clamp(72px, 9vw, 120px); position: relative; display: flex; flex-direction: column; gap: 80px; padding-left: 40px; }
+.timeline::before, .timeline::after {
+  content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; border-radius: 2px;
+}
+.timeline::before { background: rgba(255, 255, 255, 0.14); }
+.timeline::after { background: var(--accent); transform: scaleY(var(--t, 1)); transform-origin: 50% 0; }
+.feature { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--block); align-items: center; }
+.feature__copy { order: -1; }
+.feature__dot {
+  position: absolute; z-index: 1; left: -40px; top: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--accent); box-shadow: 0 0 0 6px var(--bg), 0 0 28px 6px rgba(255, 107, 149, 0.45);
+}
+@media (min-width: 900px) {
+  .features__title { text-align: center; }
+  .timeline { gap: var(--section); padding-left: 0; }
+  .timeline::before, .timeline::after { left: calc(50% - 1px); }
+  .feature { grid-template-columns: minmax(0, 1fr) var(--rail) minmax(0, 1fr); gap: 0; }
+  .feature > * { grid-row: 1; }
+  .feature__copy { grid-column: 1; order: 0; }
+  .feature__dot { position: relative; left: auto; top: auto; grid-column: 2; justify-self: center; }
+  .feature .card { grid-column: 3; }
+  .feature--flip .feature__copy { grid-column: 3; }
+  .feature--flip .card { grid-column: 1; }
+}
 .feature__num { font-size: 14px; color: var(--text-3); margin-bottom: 14px; }
-.feature h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 600; }
+.feature h3 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 600; }
 .feature__copy p:last-child { margin-top: 20px; max-width: 460px; font-size: 19px; line-height: 1.55; color: var(--text-2); }
-.card { flex: 1 1 400px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 18px; }
 
 .person { display: flex; align-items: center; gap: 14px; }
 .avatar { width: 48px; height: 48px; border-radius: 50%; background: #2a2a33; display: flex; align-items: center; justify-content: center; font-weight: 600; flex: none; }
@@ -372,34 +396,43 @@ h1, h2, h3, p { margin: 0; }
 
 /* Pinned statement: needs enough height to fit the whole scene */
 @media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
-  .js .statement { height: 280vh; padding-top: 0; margin-top: var(--block); }
+  .js .statement { height: 250vh; padding-top: 0; margin-top: var(--block); }
   .js .statement__pin { position: sticky; top: 0; height: 100vh; height: 100svh; padding-top: 60px; display: flex; align-items: center; overflow: hidden; }
   .js .statement__grid { width: 100%; }
+  /* The scene is centered in the viewport: pull the next section over the empty space left below it */
+  .js .features { --scene-h: 410px; margin-top: min(0px, calc((100vh - 60px - var(--scene-h)) / -2)); margin-top: min(0px, calc((100svh - 60px - var(--scene-h)) / -2)); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) and (max-width: 899px) {
+  .js .features { --scene-h: 485px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .feature__dot { transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease; }
+  .js .feature:not(.is-reached) .feature__dot { background: var(--bg); border-color: #55555f; box-shadow: 0 0 0 6px var(--bg), 0 0 0 0 transparent; }
 }
 
 /* Pinned features: the copy scrolls, one card slot stays put and swaps content */
 @media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 600px) {
-  .js .features {
-    --row: 88vh; --card-h: 380px;
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(48px, 7vw, 96px); row-gap: 0;
-    padding-top: 0;
+  .js .timeline {
+    --card-h: 380px;
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--rail) minmax(0, 1fr);
+    grid-auto-rows: minmax(var(--card-h), auto); gap: 36vh 0;
   }
   .js .feature { display: contents; }
   .js .features .feature__copy {
-    grid-column: 1; min-height: var(--row);
-    display: flex; flex-direction: column; justify-content: center;
+    grid-column: 1; align-self: center;
     opacity: 0.25; transform: none; transition: opacity 0.5s var(--ease);
   }
-  .js .feature:nth-child(1) .feature__copy { grid-row: 1; }
-  .js .feature:nth-child(2) .feature__copy { grid-row: 2; }
-  .js .feature:nth-child(3) .feature__copy { grid-row: 3; }
+  .js .feature__dot { align-self: center; }
+  .js .feature:nth-child(1) > :not(.card) { grid-row: 1; }
+  .js .feature:nth-child(2) > :not(.card) { grid-row: 2; }
+  .js .feature:nth-child(3) > :not(.card) { grid-row: 3; }
   .js .features .feature.is-active .feature__copy { opacity: 1; }
 
   .js .features .card {
-    grid-column: 2; grid-row: 1 / span 3; align-self: start;
+    grid-column: 3; grid-row: 1 / span 3; align-self: start;
     position: sticky; top: calc(50vh - var(--card-h) / 2 + 30px);
-    height: var(--card-h); margin: calc((var(--row) - var(--card-h)) / 2) 0;
-    padding: 40px; gap: 24px; justify-content: center;
+    height: var(--card-h);
+    padding: clamp(28px, 3vw, 40px); gap: 24px; justify-content: center;
     box-shadow: 0 50px 110px -50px rgba(255, 107, 149, 0.35);
     opacity: 0; visibility: hidden; transform: translateY(48px) scale(0.97);
     transition: opacity 0.45s var(--ease), transform 0.7s var(--ease), visibility 0s 0.45s;

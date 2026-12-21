@@ -130,72 +130,78 @@
         </div>
       </section>
 
-      <div class="wrap features" id="producto">
-        <section class="feature">
-          <div class="feature__copy rv">
-            <p class="feature__num">01</p>
-            <h2>Candidatos sin duplicados.</h2>
-            <p>
-              Un perfil único por candidato, visible para todo el equipo. Cada uno sabe quién lo tiene y puede
-              tomarlo o pasarlo sin pisarse.
-            </p>
-          </div>
-          <div class="card rv" style="--d: 0.12s" aria-hidden="true">
-            <div class="person">
-              <span class="avatar">LF</span>
-              <span><span class="person__name">Lucía Fernández</span><span class="person__meta">Data Analyst Sr · 3 búsquedas</span></span>
+      <section class="wrap features" id="producto" aria-labelledby="como-funciona">
+        <h2 class="features__title" id="como-funciona">Cómo funciona</h2>
+        <div class="timeline">
+          <div class="feature">
+            <span class="feature__dot" aria-hidden="true"></span>
+            <div class="feature__copy rv">
+              <p class="feature__num">01</p>
+              <h3>Candidatos sin duplicados.</h3>
+              <p>
+                Un perfil único por candidato, visible para todo el equipo. Cada uno sabe quién lo tiene y puede
+                tomarlo o pasarlo sin pisarse.
+              </p>
             </div>
-            <div class="owner"><span>Lo tiene <strong>Martina R.</strong> desde el lunes</span><span class="owner__tag">Asignado</span></div>
-            <div class="fake-btns"><span class="fake-btn fake-btn--solid">Tomar candidato</span><span class="fake-btn">Pasar a…</span></div>
+            <div class="card rv" style="--d: 0.12s" aria-hidden="true">
+              <div class="person">
+                <span class="avatar">LF</span>
+                <span><span class="person__name">Lucía Fernández</span><span class="person__meta">Data Analyst Sr · 3 búsquedas</span></span>
+              </div>
+              <div class="owner"><span>Lo tiene <strong>Martina R.</strong> desde el lunes</span><span class="owner__tag">Asignado</span></div>
+              <div class="fake-btns"><span class="fake-btn fake-btn--solid">Tomar candidato</span><span class="fake-btn">Pasar a…</span></div>
+            </div>
           </div>
-        </section>
 
-        <section class="feature feature--flip">
-          <div class="card rv" style="--d: 0.12s" aria-hidden="true">
-            <div class="req__head"><span>Backend Node Semi Sr</span><span class="pill pill--ok">Abierta</span></div>
-            <div class="stats">
-              <div class="stat"><p class="stat__label">Cliente</p><p class="stat__value">Empresa cliente</p></div>
-              <div class="stat"><p class="stat__label">Equipo</p><p class="stat__value">2 recruiters</p></div>
-              <div class="stat"><p class="stat__label">Candidatos</p><p class="stat__value">14</p></div>
+          <div class="feature feature--flip">
+            <span class="feature__dot" aria-hidden="true"></span>
+            <div class="card rv" style="--d: 0.12s" aria-hidden="true">
+              <div class="req__head"><span>Backend Node Semi Sr</span><span class="pill pill--ok">Abierta</span></div>
+              <div class="stats">
+                <div class="stat"><p class="stat__label">Cliente</p><p class="stat__value">Empresa cliente</p></div>
+                <div class="stat"><p class="stat__label">Equipo</p><p class="stat__value">2 recruiters</p></div>
+                <div class="stat"><p class="stat__label">Candidatos</p><p class="stat__value">14</p></div>
+              </div>
+              <div class="activity">
+                <span>Hoy · Julián P. sumó a Camila Ortiz</span>
+                <span>Ayer · Martina R. actualizó el perfil del puesto</span>
+              </div>
             </div>
-            <div class="activity">
-              <span>Hoy · Julián P. sumó a Camila Ortiz</span>
-              <span>Ayer · Martina R. actualizó el perfil del puesto</span>
+            <div class="feature__copy rv">
+              <p class="feature__num">02</p>
+              <h3>Cada búsqueda, en un solo lugar.</h3>
+              <p>
+                Cada requisición tiene su cliente, su equipo asignado y su historial completo. Sin hojas de cálculo
+                paralelas, sin versiones desactualizadas.
+              </p>
             </div>
           </div>
-          <div class="feature__copy rv">
-            <p class="feature__num">02</p>
-            <h2>Cada búsqueda, en un solo lugar.</h2>
-            <p>
-              Cada requisición tiene su cliente, su equipo asignado y su historial completo. Sin hojas de cálculo
-              paralelas, sin versiones desactualizadas.
-            </p>
-          </div>
-        </section>
 
-        <section class="feature">
-          <div class="feature__copy rv">
-            <p class="feature__num">03</p>
-            <h2>Entrevistas que dejan rastro.</h2>
-            <p>
-              Cada entrevista con su etapa y su feedback firmado por el recruiter. El historial queda en el perfil,
-              no en un Slack que nadie vuelve a leer.
-            </p>
-          </div>
-          <div class="card rv" style="--d: 0.12s" aria-hidden="true">
-            <div class="stages">
-              <span class="stage-pill">Screening</span>
-              <span class="stage-pill">Técnica</span>
-              <span class="stage-pill stage-pill--current">Cliente</span>
-              <span class="stage-pill stage-pill--next">Oferta</span>
+          <div class="feature">
+            <span class="feature__dot" aria-hidden="true"></span>
+            <div class="feature__copy rv">
+              <p class="feature__num">03</p>
+              <h3>Entrevistas que dejan rastro.</h3>
+              <p>
+                Cada entrevista con su etapa y su feedback firmado por el recruiter. El historial queda en el perfil,
+                no en un Slack que nadie vuelve a leer.
+              </p>
             </div>
-            <div class="quote">
-              <p>“Muy sólida en SQL y modelado. Recomiendo avanzar con el cliente; ojo con la expectativa salarial.”</p>
-              <p>Martina R. · Entrevista técnica · 3 de octubre</p>
+            <div class="card rv" style="--d: 0.12s" aria-hidden="true">
+              <div class="stages">
+                <span class="stage-pill">Screening</span>
+                <span class="stage-pill">Técnica</span>
+                <span class="stage-pill stage-pill--current">Cliente</span>
+                <span class="stage-pill stage-pill--next">Oferta</span>
+              </div>
+              <div class="quote">
+                <p>“Muy sólida en SQL y modelado. Recomiendo avanzar con el cliente; ojo con la expectativa salarial.”</p>
+                <p>Martina R. · Entrevista técnica · 3 de octubre</p>
+              </div>
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       <section class="wrap pricing" aria-labelledby="precio">
         <div class="pricing__box rv">

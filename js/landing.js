@@ -37,6 +37,8 @@
   var clash = document.querySelector(".clash");
   var features = Array.prototype.slice.call(document.querySelectorAll(".feature"));
   var copies = features.map(function (f) { return f.querySelector(".feature__copy"); });
+  var timeline = document.querySelector(".timeline");
+  var dots = features.map(function (f) { return f.querySelector(".feature__dot"); });
   var closing = document.querySelector(".closing");
   var ticking = false;
 
@@ -66,11 +68,18 @@
     var travel = st ? st.height - pin.offsetHeight : 0;
     var pinned = pin && getComputedStyle(pin).position === "sticky";
     var closeTop = closing ? closing.getBoundingClientRect().top : 0;
+    // Reading line: where the pinned card is centered, or a bit lower when stacked.
+    var focus = features[0] && getComputedStyle(features[0]).display === "contents" ? vh / 2 + 30 : vh * 0.6;
+    var tl = timeline ? timeline.getBoundingClientRect() : null;
+    var reached = dots.map(function (el) {
+      var r = el.getBoundingClientRect();
+      return r.top + r.height / 2 <= focus + 1;
+    });
     var active = 0;
     var best = Infinity;
     copies.forEach(function (el, i) {
       var r = el.getBoundingClientRect();
-      var d = Math.abs(r.top + r.height / 2 - vh / 2);
+      var d = Math.abs(r.top + r.height / 2 - focus);
       if (d < best) { best = d; active = i; }
     });
 
@@ -88,7 +97,9 @@
     features.forEach(function (f, i) {
       f.classList.toggle("is-active", i === active);
       f.classList.toggle("is-past", i < active);
+      f.classList.toggle("is-reached", reached[i]);
     });
+    if (tl) set(timeline, "--t", clamp((focus - tl.top) / tl.height));
 
     set(closing, "--c", clamp((vh - closeTop) / (vh * 0.8)));
   }
