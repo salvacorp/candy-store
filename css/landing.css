@@ -109,7 +109,9 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
 .brand, .btn, .nav__link { white-space: nowrap; }
 .brand__mark {
   width: 42px; height: 42px; flex: none;
-  background: url("../assets/img/brand/candy-light.svg") center / contain no-repeat;
+  background:
+    url("../assets/img/brand/santa-hat.svg") center / contain no-repeat,
+    url("../assets/img/brand/candy-light.svg") center / contain no-repeat;
 }
 .nav__links { display: flex; align-items: center; gap: 6px; }
 .nav__link { color: var(--text-2); text-decoration: none; font-size: 14px; padding: 12px 12px; }
