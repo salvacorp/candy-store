@@ -1,4 +1,4 @@
-// Candy Store — landing "Noche": scroll transitions.
+// Candy Store — landing "Caramelo": scroll transitions.
 // Content is fully visible without this script; it only adds motion.
 (function () {
   var doc = document.documentElement;
