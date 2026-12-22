@@ -56,21 +56,20 @@
 
     <main id="contenido">
       <section class="hero wrap">
-        <p class="eyebrow">ATS para equipos que contratan</p>
         <h1>Contratar en equipo.<br /><span class="dim">Sin pisarse.</span></h1>
         <p class="lede">
-          Candidatos, búsquedas y entrevistas en un solo lugar. Todo el equipo ve quién tiene a quién y en qué
-          quedó cada charla. Chau planillas y chats eternos.
+          Candidatos, búsquedas y entrevistas en un solo lugar. Cada candidato tiene un responsable a la vista, y
+          cada entrevista queda con la devolución de quien la hizo.
         </p>
         <div class="btn-row">
           <a class="btn btn--primary" href="https://admin.candy-store.app/register">Comenzar prueba gratis</a>
-          <a class="btn btn--ghost" href="mailto:hola@candy-store.app?subject=Demo%20de%20Candy%20Store">Agendá una demo</a>
+          <a class="btn btn--ghost" href="mailto:hola@candy-store.app?subject=Demo%20de%20Candy%20Store">Pedí una demo</a>
         </div>
-        <p class="fineprint">Sin tarjeta de crédito · Setup en menos de 5 minutos</p>
+        <p class="fineprint">Sin tarjeta de crédito · Revisamos cada alta antes de habilitar la cuenta</p>
       </section>
 
       <div class="stage">
-        <div class="window" role="img" aria-label="Vista de la app: listado de candidatos con su búsqueda, etapa y responsable asignado">
+        <div class="window" role="img" aria-label="Ejemplo de la app con datos ficticios: listado de candidatos con su búsqueda, etapa y responsable asignado">
           <div class="window__bar" aria-hidden="true">
             <span class="window__dot"></span><span class="window__dot"></span><span class="window__dot"></span>
             <span class="window__url">tu-equipo.candy-store.app/candidatos</span>
@@ -100,6 +99,7 @@
             </div>
           </div>
         </div>
+        <p class="stage__note">Datos de ejemplo</p>
       </div>
 
       <section class="statement" aria-label="El problema">
@@ -138,11 +138,10 @@
           <div class="feature">
             <span class="feature__dot" aria-hidden="true"></span>
             <div class="feature__copy rv">
-              <p class="feature__num">01</p>
               <h3>Un candidato, un perfil.</h3>
               <p>
-                Todos ven el mismo perfil y quién lo está moviendo. Tomarlo o pasárselo a otro es un clic, y nadie
-                se entera tarde.
+                Todos ven el mismo perfil y quién lo está moviendo. Tomarlo o pasárselo a otro es un clic, y el
+                cambio queda a la vista de todo el equipo.
               </p>
             </div>
             <div class="card rv" style="--d: 0.12s" aria-hidden="true">
@@ -165,16 +164,15 @@
                 <div class="stat"><p class="stat__label">Candidatos</p><p class="stat__value">14</p></div>
               </div>
               <div class="activity">
-                <span>Hoy · Julián P. sumó a Camila Ortiz</span>
-                <span>Ayer · Martina R. actualizó el perfil del puesto</span>
+                <span>Busca · Node.js, PostgreSQL y testing</span>
+                <span>Suma · experiencia con AWS</span>
               </div>
             </div>
             <div class="feature__copy rv">
-              <p class="feature__num">02</p>
               <h3>Cada búsqueda, con todo adentro.</h3>
               <p>
-                El puesto, quién trabaja en él y todo lo que pasó, en un solo lugar. Sin la planilla paralela que
-                nadie actualiza.
+                El puesto, quién trabaja en él y qué perfil se busca, en un solo lugar. Sin la planilla paralela
+                que nadie actualiza.
               </p>
             </div>
           </div>
@@ -182,7 +180,6 @@
           <div class="feature">
             <span class="feature__dot" aria-hidden="true"></span>
             <div class="feature__copy rv">
-              <p class="feature__num">03</p>
               <h3>Entrevistas que no se pierden.</h3>
               <p>
                 Cada charla queda en el perfil, con su etapa y la devolución de quien la hizo. Nada de buscar en un
@@ -205,15 +202,65 @@
         </div>
       </section>
 
+      <section class="wrap start" aria-labelledby="empezar">
+        <h2 class="section-title rv" id="empezar">Cómo se empieza</h2>
+        <ol class="steps">
+          <li class="step rv">
+            <h3>Registrás tu equipo.</h3>
+            <p>Con el nombre del equipo, su subdominio y tu mail. Sin tarjeta de crédito.</p>
+          </li>
+          <li class="step rv" style="--d: 0.08s">
+            <h3>Revisamos el alta.</h3>
+            <p>Cada cuenta nueva pasa por una revisión antes de habilitarse. Cuando está lista, te llega un mail.</p>
+          </li>
+          <li class="step rv" style="--d: 0.16s">
+            <h3>Invitás al resto.</h3>
+            <p>Mandás las invitaciones por mail y cada persona entra con su rol.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="wrap roles" aria-labelledby="roles">
+        <h2 class="section-title rv" id="roles">Dos roles, cada uno con lo suyo.</h2>
+        <dl class="roles__list rv">
+          <div class="role">
+            <dt>Admin</dt>
+            <dd>Invita al equipo y puede asignar cualquier candidato a cualquier persona.</dd>
+          </div>
+          <div class="role">
+            <dt>Recruiter</dt>
+            <dd>Trabaja candidatos, búsquedas y entrevistas, y toma candidatos para sí.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="address" aria-labelledby="direccion">
+        <p class="address__url rv" aria-hidden="true">tu-equipo<span>.candy-store.app</span></p>
+        <div class="wrap address__copy rv">
+          <h2 id="direccion">Tu equipo, en su propia dirección.</h2>
+          <p>Cada equipo trabaja en su subdominio, y es el mismo link que reciben las personas que invitás.</p>
+        </div>
+      </section>
+
+      <section class="wrap privacy" aria-labelledby="datos">
+        <div class="privacy__box rv">
+          <h2 id="datos">Tus datos, solo para tu equipo.</h2>
+          <p>
+            Cada candidato, búsqueda y entrevista pertenece a un equipo, y nadie de otro equipo puede verlo. La
+            separación está en la aplicación y también en la base de datos.
+          </p>
+        </div>
+      </section>
+
       <section class="wrap pricing" aria-labelledby="precio">
         <div class="pricing__box rv">
           <div class="pricing__copy">
-            <h2 id="precio">Precio por seat.<br />Sin sorpresas.</h2>
+            <h2 id="precio">Precio por usuario.</h2>
             <p>Sin contratos anuales. Sin licencias por módulo. Adaptamos el plan al tamaño de tu equipo.</p>
           </div>
           <div class="pricing__num">
             <span class="price">U$D 15–25</span>
-            <span class="price__note">por seat / mes, en un equipo de 10 personas</span>
+            <span class="price__note">por usuario / mes, en un equipo de 10 personas</span>
             <a class="text-link" href="mailto:hola@candy-store.app?subject=Cotizaci%C3%B3n%20Candy%20Store">Pedí tu cotización en 24 hs ›</a>
           </div>
         </div>
@@ -223,7 +270,7 @@
         <h2 id="cierre" class="rv">Todo el equipo,<br /><span>en la misma página.</span></h2>
         <div class="btn-row rv" style="--d: 0.1s">
           <a class="btn btn--primary" href="https://admin.candy-store.app/register">Comenzar prueba gratis</a>
-          <a class="btn btn--ghost" href="mailto:hola@candy-store.app?subject=Demo%20de%20Candy%20Store">Agendá una demo de 20 minutos</a>
+          <a class="btn btn--ghost" href="mailto:hola@candy-store.app?subject=Demo%20de%20Candy%20Store">Pedí una demo de 20 minutos</a>
         </div>
         <p class="fineprint">Te mostramos el producto andando. Sin pitch.</p>
       </section>
@@ -246,7 +293,7 @@
           </div>
           <div class="footer__col">
             <p class="footer__h">Hablemos</p>
-            <a href="mailto:hola@candy-store.app?subject=Demo%20de%20Candy%20Store">Agendá una demo</a>
+            <a href="mailto:hola@candy-store.app?subject=Demo%20de%20Candy%20Store">Pedí una demo</a>
             <a href="mailto:hola@candy-store.app?subject=Cotizaci%C3%B3n%20Candy%20Store">Pedí una cotización</a>
             <a href="mailto:hola@candy-store.app">Contacto</a>
           </div>
