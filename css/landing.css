@@ -55,7 +55,7 @@
   /* Spacing rhythm: one section step, one block step */
   --section: clamp(112px, 13vw, 168px);
   --block: clamp(40px, 5vw, 72px);
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1); /* strong ease-out */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -120,9 +120,15 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; padding: 0 26px; border-radius: 999px;
   font: inherit; font-size: 17px; font-weight: 500; text-decoration: none;
-  transition: transform 0.25s var(--ease), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 160ms var(--ease), background-color 0.2s ease, border-color 0.2s ease;
 }
-.btn:hover { transform: translateY(-1px); }
+/* Hover lift only with a real pointer; touch gets the press feedback alone */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transform: translateY(-1px); }
+  .footer__mail:hover span { transform: translateX(4px); }
+  .totop:hover span { transform: translateY(-3px); }
+}
+.btn:active { transform: scale(0.97); }
 .btn--primary { background: var(--accent); color: #fff; font-weight: 600; min-height: 52px; padding: 0 28px; }
 .btn--primary:hover { color: #fff; background: #a8244f; }
 .btn--ghost { color: var(--text); border: 1px solid var(--line-strong); min-height: 52px; }
@@ -150,7 +156,7 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
   --p: 1;
   transform-origin: 50% 0;
   transform: rotateX(calc((1 - var(--p)) * 20deg)) scale(calc(0.86 + 0.14 * var(--p)));
-  opacity: calc(0.35 + 0.65 * var(--p));
+  opacity: calc(0.8 + 0.2 * var(--p));
   border-radius: var(--radius); border: 1px solid var(--line-strong);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -179,13 +185,13 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
 .pill { display: inline-block; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--info-soft); color: var(--info); }
 .pill--ok { background: var(--ok-soft); color: var(--ok); }
 
-/* Statement — --lit / --a / --b / --hit are driven by js/landing.js; 1 is the resting state */
+/* Statement — --lit, and --a / --b / --hit on each card, are driven by js/landing.js; 1 is the resting state */
 .statement { padding-top: var(--section); }
 .statement__grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--block) 48px; align-items: center; }
 .statement .line {
   --lit: 1;
   font-size: clamp(36px, 5.6vw, 72px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600;
-  opacity: calc(0.18 + 0.82 * var(--lit));
+  opacity: calc(0.35 + 0.65 * var(--lit));
 }
 .statement .line--accent { color: var(--accent); }
 .statement .body {
@@ -194,7 +200,7 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
   opacity: var(--lit); transform: translateY(calc((1 - var(--lit)) * 24px));
 }
 
-.clash { --a: 1; --b: 1; --hit: 1; position: relative; height: 182px; }
+.clash { position: relative; height: 182px; }
 .clash__card {
   position: absolute; width: min(320px, 88%); padding: 22px;
   background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius);
@@ -206,10 +212,12 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
   border: 2px solid var(--candy); opacity: var(--hit);
 }
 .clash__card--a {
+  --a: 1; --hit: 1;
   left: 0; top: 0; opacity: var(--a);
   transform: translate3d(calc((1 - var(--a)) * -80px), 0, 0) rotate(calc(var(--hit) * -4deg));
 }
 .clash__card--b {
+  --b: 1; --hit: 1;
   right: 0; bottom: 0; opacity: var(--b);
   transform: translate3d(calc((1 - var(--b)) * 160px), calc((1 - var(--b)) * 60px), 0) rotate(calc(var(--hit) * 4deg));
 }
@@ -272,7 +280,8 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
 
 .stages { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; }
 .stage-pill { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); color: var(--text-3); }
-.stage-pill--current { background: var(--stripes); color: var(--plum); font-weight: 700; }
+/* Selected stage: solid soft candy with a candy ring; stripes behind small text made it unreadable */
+.stage-pill--current { background: #ffd6e2; color: var(--plum); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--candy); }
 .stage-pill--next { background: transparent; border: 1px dashed var(--line-strong); }
 .quote { padding: 18px; border-radius: 14px; background: var(--surface-2); }
 .quote p:first-child { font-size: 15px; line-height: 1.55; }
@@ -285,10 +294,10 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
 .start { padding-top: var(--section); }
 .steps { list-style: none; margin: var(--block) 0 0; padding: 0; counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
 .step { counter-increment: step; border-top: 1px solid var(--line-strong); padding-top: 24px; }
-/* Step numbers are striped candy discs */
+/* Step numbers are open gray rings: points still to complete, not finished ones */
 .step::before {
   content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  background: var(--stripes); color: var(--plum); font-size: 15px; font-weight: 800; margin-bottom: 16px; font-variant-numeric: tabular-nums;
+  background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--plum); font-size: 15px; font-weight: 800; margin-bottom: 16px; font-variant-numeric: tabular-nums;
 }
 .step h3 { font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; }
 .step p { margin-top: 10px; font-size: 17px; line-height: 1.55; color: var(--text-2); }
@@ -306,7 +315,7 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
   /* 12.4em ≈ the URL's width at this tracking: it fills the wrap without overflowing */
   font-size: min(124px, calc((min(100vw, 1120px) - 48px) / 12.4)); line-height: 1; letter-spacing: -0.045em;
 }
-.address__url span { color: var(--candy); } /* large text: 3:1 is enough */
+.address__url .address__domain { color: var(--candy); } /* large text: 3:1 is enough */
 .address__copy { margin-top: var(--block); text-align: center; }
 .address__copy h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; }
 .address__copy p { margin: 16px auto 0; max-width: 560px; font-size: 19px; line-height: 1.55; color: var(--text-2); }
@@ -369,7 +378,6 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
 }
 .footer__mail span { color: var(--accent); transition: transform 0.25s var(--ease); }
 .footer__mail:hover { color: var(--text); border-color: var(--candy); }
-.footer__mail:hover span { transform: translateX(4px); }
 .footer__cols { flex: 0 1 440px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
 .footer__col { display: flex; flex-direction: column; gap: 4px; }
 .footer__h { font-size: 13px; color: var(--text-3); margin-bottom: 10px; }
@@ -384,7 +392,6 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
 }
 .totop { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text-2); text-decoration: none; }
 .totop span { transition: transform 0.25s var(--ease); }
-.totop:hover span { transform: translateY(-3px); }
 .totop:hover { color: var(--text); }
 @media (max-width: 720px) {
   :root { --section: 96px; --block: 32px; }
@@ -459,17 +466,16 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
   .js .hero .lede,
   .js .hero .btn-row,
   .js .hero .fineprint {
-    animation: heroIn 1s var(--ease) both;
+    animation: heroIn 0.6s var(--ease) both;
   }
-  .js .hero h1 { animation-delay: 0.08s; }
-  .js .hero .lede { animation-delay: 0.2s; }
-  .js .hero .btn-row { animation-delay: 0.3s; }
-  .js .hero .fineprint { animation-delay: 0.38s; }
+  .js .hero .lede { animation-delay: 0.05s; }
+  .js .hero .btn-row { animation-delay: 0.1s; }
+  .js .hero .fineprint { animation-delay: 0.15s; }
 
   .js .rv {
     opacity: 0;
-    transform: translateY(48px);
-    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    transform: translateY(20px);
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
     transition-delay: var(--d, 0s);
   }
   .js .rv.is-in { opacity: 1; transform: none; }
@@ -480,12 +486,25 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
     transform: translate3d(0, calc(var(--out, 0) * 60px), 0) scale(calc(1 - 0.08 * var(--out, 0)));
   }
 
-  .js .closing h2 { scale: calc(0.86 + 0.14 * var(--c, 1)); }
+  .js .closing h2 { scale: calc(0.86 + 0.14 * var(--c, 1)); } /* --c is set on the h2 itself */
+
+  /* Address: the team name is typed over a faint placeholder as you scroll, with a caret.
+     Letters stay in place, so nothing reflows. */
+  .js .address__team .ch { position: relative; transition: color 120ms var(--ease); }
+  .js .address__team .ch:not(.is-on) { color: rgba(43, 11, 26, 0.12); }
+  .js .address__team .is-caret::after,
+  .js .address__team.is-empty .ch:first-child::before {
+    content: ""; position: absolute; top: 0.14em; bottom: 0.08em; width: 0.06em; border-radius: 0.03em;
+    background: var(--candy);
+  }
+  .js .address__team .is-caret::after { right: -0.04em; }
+  .js .address__team.is-empty .ch:first-child::before { left: -0.04em; }
+
 }
 
 /* Pinned statement: needs enough height to fit the whole scene */
 @media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
-  .js .statement { height: 250vh; padding-top: 0; margin-top: var(--block); }
+  .js .statement { height: 180vh; padding-top: 0; margin-top: var(--block); }
   .js .statement__pin { position: sticky; top: 0; height: 100vh; height: 100svh; padding-top: 60px; display: flex; align-items: center; overflow: hidden; }
   .js .statement__grid { width: 100%; }
   /* The scene is centered in the viewport: pull the next section over the empty space left below it */
@@ -495,7 +514,7 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
   .js .features { --scene-h: 485px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .js .feature__dot { transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease; }
+  .js .feature__dot { transition: background-color 0.3s ease, border-color 0.3s ease; }
   .js .feature:not(.is-reached) .feature__dot { background: var(--bg); border-color: var(--stripe); }
 }
 
@@ -530,17 +549,17 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
 
   .js .features .card > * { opacity: 0; transform: translateY(20px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
   .js .features .is-active .card > * { opacity: 1; transform: none; }
-  .js .features .is-active .card > :nth-child(1) { transition-delay: 0.12s; }
-  .js .features .is-active .card > :nth-child(2) { transition-delay: 0.22s; }
-  .js .features .is-active .card > :nth-child(3) { transition-delay: 0.32s; }
+  .js .features .is-active .card > :nth-child(1) { transition-delay: 0.06s; }
+  .js .features .is-active .card > :nth-child(2) { transition-delay: 0.12s; }
+  .js .features .is-active .card > :nth-child(3) { transition-delay: 0.18s; }
 
   .js .features .person__name, .js .features .req__head { font-size: 21px; }
   .js .features .quote p:first-child { font-size: 18px; }
 }
 
 @keyframes heroIn {
-  from { opacity: 0; transform: translateY(24px); filter: blur(6px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
