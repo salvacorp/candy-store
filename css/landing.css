@@ -8,6 +8,12 @@
   font-display: swap;
 }
 
+/*
+ * Brand tokens. The app keeps its own normalized copy, prefixed --cs-*, in
+ * application-frontend/src/styles/tokens.css (ATS-108), browsable in its
+ * Storybook under Fundamentos. Keep both aligned when the palette, type or
+ * spacing changes here.
+ */
 :root {
   --bg: #0b0b0f;
   --surface: #141419;
