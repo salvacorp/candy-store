@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="58 21 928 928" width="32" height="32" role="img" aria-label="Candy Store">
-<rect x="58" y="21" width="928" height="928" rx="208" fill="#0B0B0F"/>
 <defs><clipPath id="candy-outline-body"><path d="M689 299 C628 235 532 217 446 247 C344 282 280 383 281 491 C282 628 391 747 532 747 C612 747 688 708 730 648 C780 574 684 499 620 551 C582 580 557 592 529 589 C480 587 439 545 439 493 C439 440 482 397 536 397 Q570 395 598 418 C674 476 758 380 689 299Z"/></clipPath></defs>
 <g fill="none" stroke="#FF6B95" stroke-width="30" stroke-linejoin="round">
   <g id="wrapper-upper" transform="translate(700 320) scale(1.15) translate(-700 -320)"><path d="M672 308 C716 280 704 231 748 202 C779 182 812 197 816 229 C854 213 891 257 865 291 C904 309 887 358 844 363 C794 369 761 326 701 348 Z"/><path stroke="#FF6B95" stroke-width="6" fill="#FF6B95" d="M736 293 Q759 243 787 232 C796 228 800 240 791 244 Q763 257 736 293Z M751 313 Q799 294 841 312 C851 317 845 329 836 324 Q801 308 751 313Z"/></g>
