@@ -128,6 +128,8 @@ const cases = {
     await opt(page, "Ir a la pregunta 3").click();
     await opt(page, "Más de 10").click();
     check("edit clears the rejection", !(await draft(page)).rejected.includes(3));
+    // A send still in flight saves the draft again and would undo the jump below.
+    await queueDrained(page);
     await page.evaluate((k) => {
       const d = JSON.parse(localStorage.getItem(k));
       d.index = 11;
