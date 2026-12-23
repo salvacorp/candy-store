@@ -141,16 +141,21 @@ const cases = {
     check("edited answer saved", srv.saved[3]?.choice === "10_plus", JSON.stringify(srv.saved[3]));
   },
 
-  async "429 on the last screen: connection message, then retry works"(page) {
+  async "429 on the last screen: cooldown preserves the queue, then retry works"(page) {
     let limited = true;
     const srv = await stub(page, (q) => (q === 12 && limited ? 429 : 204));
     await answerToLast(page);
     await opt(page, "No, gracias").click();
     const text = await alertText(page);
-    check("connection message", /Revisá tu conexión/.test(text), text);
+    check("rate limit message", /demasiados envíos/.test(text), text);
     check("q12 still queued", (await draft(page)).queue.includes(12));
     check("thanks not shown", !(await thanks(page).isVisible()));
     limited = false;
+    const attempts = srv.attempts[12];
+    await opt(page, "Reintentar").click();
+    await alertText(page);
+    check("no request during cooldown", srv.attempts[12] === attempts);
+    await page.clock.fastForward(10000);
     await opt(page, "Reintentar").click();
     await thanks(page).waitFor();
     check("12 answers saved", Object.keys(srv.saved).length === 12);
@@ -207,6 +212,8 @@ const cases = {
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
+    // Before load, so timers and Date read by module-level code are fake too.
+    await page.clock.install();
     await page.goto(`${base}/encuesta/`);
     try {
       await run(page);

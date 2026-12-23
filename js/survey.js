@@ -12,6 +12,7 @@
 // fresh session.
 
 import { INTRO, LIMITS, QUESTIONS, SURVEY_VERSION, normalizeChannel } from "../survey/questions.js";
+import { createSendPolicy } from "../survey/send-policy.js";
 
 const STORAGE_KEY = `cs-survey:${SURVEY_VERSION}`;
 const ENDPOINT = "/api/survey";
@@ -76,10 +77,12 @@ if (!Array.isArray(state.rejected)) state.rejected = [];
 // ─── Sending ─────────────────────────────────────────────────────────────────
 
 let flushing = null;
+const sendPolicy = createSendPolicy();
 
 const SEND_TIMEOUT_MS = 15000;
 
 async function postAnswer(n) {
+  if (!sendPolicy.canSend()) return "limited";
   // A half-open mobile connection never rejects: abort so the queue moves on.
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
@@ -95,21 +98,13 @@ async function postAnswer(n) {
       website: honeypot?.value ?? "",
     }),
   }).finally(() => clearTimeout(timer));
-  return classify(res.status);
-}
-
-// "saved": the server stored it. "retry": worth sending again as is.
-// "rejected": the server refused it and would refuse the same body again.
-function classify(status) {
-  if (status === 204) return "saved";
-  if (status === 408 || status === 429 || status >= 500) return "retry";
-  if (status >= 400) return "rejected";
-  return "retry"; // any other 2xx/3xx is not a confirmed save
+  return sendPolicy.classify(res);
 }
 
 // Sends the queue in order, one at a time. Resolves "done" when every answer
 // is saved, "retry" when a send failed for a passing reason (the rest stays
-// queued), or "rejected" when the queue is empty but some answers were refused.
+// queued), "limited" during the WAF cooldown, or "rejected" when the queue
+// is empty but some answers were refused.
 function flush() {
   if (flushing) return flushing;
   flushing = (async () => {
@@ -122,7 +117,7 @@ function flush() {
         } catch {
           outcome = "retry";
         }
-        if (outcome === "retry") return "retry";
+        if (outcome === "retry" || outcome === "limited") return outcome;
         // Only the head was in flight; a newer copy of the same answer queued
         // meanwhile sits further back and still goes out.
         state.queue.shift();
@@ -298,6 +293,11 @@ function questionScreen(q) {
           { type: "button", class: "survey-retry", onclick: () => go(QUESTIONS.findIndex((x) => x.n === list[0])) },
           `Ir a la pregunta ${list[0]}`
         )
+      );
+    } else if (outcome === "limited") {
+      error.replaceChildren(
+        "Hay demasiados envíos por el momento. Esperá unos segundos y volvé a intentar: tus respuestas siguen guardadas en este navegador. ",
+        retry
       );
     } else {
       error.replaceChildren(
