@@ -114,11 +114,11 @@ export const QUESTIONS = [
   {
     n: 9,
     kind: "single",
-    title: "¿Alguna vez usaste un ATS o software de selección y lo dejaste?",
+    title: "¿Usás o usaste alguna vez un ATS o software de selección?",
     options: [
-      { id: "yes_dropped", label: "Sí", detail: "¿Cuál y por qué lo dejaste?" },
-      { id: "still_using", label: "No, lo sigo usando" },
-      { id: "never", label: "No, nunca usé uno" },
+      { id: "still_using", label: "Sí, lo uso hoy" },
+      { id: "yes_dropped", label: "Lo usé pero lo dejé", detail: "¿Cuál y por qué lo dejaste?" },
+      { id: "never", label: "Nunca usé uno" },
     ],
   },
   {
