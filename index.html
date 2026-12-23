@@ -89,11 +89,11 @@
               <div class="table">
                 <div class="table__grid">
                   <div class="row row--head"><span>Candidato</span><span>Búsqueda</span><span>Etapa</span><span>Asignado</span></div>
-                  <div class="row"><span class="name">Lucía Fernández</span><span class="muted">Data Analyst Sr</span><span><span class="pill">Técnica</span></span><span>Martina R.</span></div>
-                  <div class="row"><span class="name">Tomás Aguirre</span><span class="muted">Product Designer</span><span><span class="pill">Screening</span></span><span class="none">Sin asignar</span></div>
+                  <div class="row"><span class="name">Lucía Fernández</span><span class="muted">Data Analyst Sr</span><span><span class="pill">En entrevistas</span></span><span>Martina R.</span></div>
+                  <div class="row"><span class="name">Tomás Aguirre</span><span class="muted">Product Designer</span><span><span class="pill">Preselección</span></span><span class="none">Sin asignar</span></div>
                   <div class="row"><span class="name">Camila Ortiz</span><span class="muted">Backend Node</span><span><span class="pill pill--ok">Oferta</span></span><span>Julián P.</span></div>
-                  <div class="row"><span class="name">Federico Sosa</span><span class="muted">Data Analyst Sr</span><span><span class="pill">Cliente</span></span><span>Martina R.</span></div>
-                  <div class="row"><span class="name">Valentina Ruiz</span><span class="muted">QA Automation</span><span><span class="pill">Screening</span></span><span>Julián P.</span></div>
+                  <div class="row"><span class="name">Federico Sosa</span><span class="muted">Data Analyst Sr</span><span><span class="pill">En entrevistas</span></span><span>Martina R.</span></div>
+                  <div class="row"><span class="name">Valentina Ruiz</span><span class="muted">QA Automation</span><span><span class="pill">Preselección</span></span><span>Julián P.</span></div>
                 </div>
               </div>
             </div>
@@ -147,32 +147,42 @@
             <div class="card rv" style="--d: 0.12s" aria-hidden="true">
               <div class="person">
                 <span class="avatar">LF</span>
-                <span><span class="person__name">Lucía Fernández</span><span class="person__meta">Data Analyst Sr · 3 búsquedas</span></span>
+                <span><span class="person__name">Lucía Fernández</span><span class="person__meta">Data Analyst Sr · 6 años</span></span>
               </div>
-              <div class="owner"><span>Lo tiene <strong>Martina R.</strong> desde el lunes</span><span class="owner__tag">Asignado</span></div>
-              <div class="fake-btns"><span class="fake-btn fake-btn--solid">Tomar candidato</span><span class="fake-btn">Pasar a…</span></div>
+              <div class="owner">
+                <span class="avatar avatar--sm avatar--on-tint">MR</span>
+                <span class="owner__text">Lo tiene <strong>Martina R.</strong> desde el lunes</span>
+                <span class="pill">Asignado</span>
+              </div>
+              <div class="fake-btns"><span class="fake-btn fake-btn--solid">Reasignarme</span><span class="fake-btn">Asignar a…</span></div>
             </div>
           </div>
 
           <div class="feature feature--flip">
             <span class="feature__dot" aria-hidden="true"></span>
             <div class="card rv" style="--d: 0.12s" aria-hidden="true">
-              <div class="req__head"><span>Backend Node Semi Sr</span><span class="pill pill--ok">Abierta</span></div>
-              <div class="stats">
-                <div class="stat"><p class="stat__label">Área</p><p class="stat__value">Tecnología</p></div>
-                <div class="stat"><p class="stat__label">Equipo</p><p class="stat__value">2 personas</p></div>
-                <div class="stat"><p class="stat__label">Candidatos</p><p class="stat__value">14</p></div>
+              <div class="req__head">
+                <span class="req__title">Backend Node Semi Sr</span>
+                <span class="req__team">Tecnología</span>
               </div>
-              <div class="activity">
-                <span>Busca · Node.js, PostgreSQL y testing</span>
-                <span>Suma · experiencia con AWS</span>
+              <dl class="req__profile">
+                <div><dt>Busca</dt><dd>Node.js, PostgreSQL y testing</dd></div>
+                <div><dt>Suma</dt><dd>Experiencia con AWS</dd></div>
+              </dl>
+              <div class="req__people">
+                <p class="req__count">14 candidatos en proceso</p>
+                <ul class="req__list">
+                  <li><span class="avatar avatar--sm">CO</span><span class="req__name">Camila Ortiz</span><span class="stage-pill">Oferta</span></li>
+                  <li><span class="avatar avatar--sm">TA</span><span class="req__name">Tomás Aguirre</span><span class="stage-pill">En entrevistas</span></li>
+                  <li><span class="avatar avatar--sm">VR</span><span class="req__name">Valentina Ruiz</span><span class="stage-pill">Preselección</span></li>
+                </ul>
               </div>
             </div>
             <div class="feature__copy rv">
               <h3>Cada búsqueda, con todo adentro.</h3>
               <p>
-                El puesto, quién trabaja en él y qué perfil se busca, en un solo lugar. Sin la planilla paralela
-                que nadie actualiza.
+                El puesto, el equipo y qué perfil se busca, con cada candidato en su etapa. Sin la planilla
+                paralela que nadie actualiza.
               </p>
             </div>
           </div>
@@ -188,14 +198,14 @@
             </div>
             <div class="card rv" style="--d: 0.12s" aria-hidden="true">
               <div class="stages">
-                <span class="stage-pill">Screening</span>
-                <span class="stage-pill">Técnica</span>
-                <span class="stage-pill stage-pill--current">Final</span>
+                <span class="stage-pill stage-pill--done">Preselección</span>
+                <span class="stage-pill stage-pill--current">En entrevistas</span>
                 <span class="stage-pill stage-pill--next">Oferta</span>
+                <span class="stage-pill stage-pill--later">Contratado</span>
               </div>
               <div class="quote">
-                <p>“Muy sólida en SQL y modelado. Recomiendo pasarla a la final; ojo con la expectativa salarial.”</p>
-                <p>Martina R. · Entrevista técnica · 3 de octubre</p>
+                <p>“Muy sólida en SQL y modelado. Recomiendo pasarla a la oferta; ojo con la expectativa salarial.”</p>
+                <p class="quote__by"><span class="avatar avatar--sm avatar--on-tint">MR</span><span class="quote__name">Martina R.</span><span class="quote__date">3 de octubre</span></p>
               </div>
             </div>
           </div>
