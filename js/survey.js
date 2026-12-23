@@ -3,9 +3,13 @@
 // Progress lives in localStorage, so a reload resumes where it was. Each answer
 // is also sent to /api/survey (the landing's Pages Function) as soon as the
 // screen is left, so an abandoned survey still counts up to where it stopped.
-// Sends that fail stay queued in localStorage and go out on the next send or
-// the next visit. The last screen waits for its send; on success the draft is
-// cleared, so a second person on the same browser starts a fresh session.
+// Only a 204 counts as saved. Sends that fail for a passing reason (network,
+// timeout, 408/429, 5xx) stay queued in localStorage and go out on the next
+// send or the next visit. Answers the server rejects (other 4xx) move aside to
+// `rejected`, so they can't block the rest, and get another try on the last
+// screen. The last screen shows the thanks only when nothing is left unsent;
+// then the draft is cleared, so a second person on the same browser starts a
+// fresh session.
 
 import { INTRO, LIMITS, QUESTIONS, SURVEY_VERSION, normalizeChannel } from "../survey/questions.js";
 
@@ -63,7 +67,11 @@ const state = existing ?? {
   index: -1,
   // question numbers whose latest answer has not reached the server yet
   queue: [],
+  // question numbers whose answer the server refused (non-retryable 4xx)
+  rejected: [],
 };
+// Drafts saved before `rejected` existed.
+if (!Array.isArray(state.rejected)) state.rejected = [];
 
 // ─── Sending ─────────────────────────────────────────────────────────────────
 
@@ -87,34 +95,45 @@ async function postAnswer(n) {
       website: honeypot?.value ?? "",
     }),
   }).finally(() => clearTimeout(timer));
-  if (res.ok) return true;
-  // A 4xx (invalid, too large, forbidden) will fail the same way every time:
-  // drop it so it can't block the answers queued behind it. 408/429 and 5xx
-  // (backend down or not configured) are worth another try later.
-  if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) return true;
-  return false;
+  return classify(res.status);
 }
 
-// Sends the queue in order, one at a time. Resolves true when it is empty.
+// "saved": the server stored it. "retry": worth sending again as is.
+// "rejected": the server refused it and would refuse the same body again.
+function classify(status) {
+  if (status === 204) return "saved";
+  if (status === 408 || status === 429 || status >= 500) return "retry";
+  if (status >= 400) return "rejected";
+  return "retry"; // any other 2xx/3xx is not a confirmed save
+}
+
+// Sends the queue in order, one at a time. Resolves "done" when every answer
+// is saved, "retry" when a send failed for a passing reason (the rest stays
+// queued), or "rejected" when the queue is empty but some answers were refused.
 function flush() {
   if (flushing) return flushing;
   flushing = (async () => {
     try {
       while (state.queue.length) {
         const n = state.queue[0];
-        let ok = false;
+        let outcome;
         try {
-          ok = await postAnswer(n);
+          outcome = await postAnswer(n);
         } catch {
-          ok = false;
+          outcome = "retry";
         }
-        if (!ok) return false;
+        if (outcome === "retry") return "retry";
         // Only the head was in flight; a newer copy of the same answer queued
         // meanwhile sits further back and still goes out.
         state.queue.shift();
+        if (outcome === "rejected" && !state.queue.includes(n)) {
+          if (!state.rejected.includes(n)) state.rejected.push(n);
+        } else {
+          state.rejected = state.rejected.filter((r) => r !== n);
+        }
         saveDraft();
       }
-      return true;
+      return state.rejected.length ? "rejected" : "done";
     } finally {
       flushing = null;
     }
@@ -122,8 +141,21 @@ function flush() {
   return flushing;
 }
 
+// Gives refused answers one more try (a 4xx can be transient, e.g. right
+// after a deploy), then sends everything.
+function flushAll() {
+  if (state.rejected.length) {
+    const again = state.rejected.filter((n) => !state.queue.includes(n));
+    state.queue = state.queue.concat(again);
+    state.rejected = [];
+    saveDraft();
+  }
+  return flush();
+}
+
 function record(n, answer) {
   state.answers[n] = answer;
+  state.rejected = state.rejected.filter((r) => r !== n);
   // Keep the head untouched (it may be in flight); later copies of n are stale.
   state.queue = state.queue.filter((q, i) => i === 0 || q !== n).concat(n);
   saveDraft();
@@ -238,19 +270,41 @@ function questionScreen(q) {
     controls.forEach((b) => (b.disabled = true));
     error.hidden = true;
     status.hidden = false;
-    const ok = await flush();
+    // A send already in flight may finish first; flushAll then picks up the rest.
+    await flushing;
+    const outcome = await flushAll();
     status.hidden = true;
-    if (ok) {
+    if (outcome === "done") {
       clearDraft();
       show(thanksScreen());
       setProgress(TOTAL);
       return;
     }
     controls.forEach((b) => (b.disabled = false));
-    error.replaceChildren(
-      "No pudimos enviar tus respuestas. Revisá tu conexión y probá de nuevo: no se perdió nada. ",
-      el("button", { type: "button", class: "survey-retry", onclick: () => commit(answer, button) }, "Reintentar")
+    const retry = el(
+      "button",
+      { type: "button", class: "survey-retry", onclick: () => commit(state.answers[q.n], button) },
+      "Reintentar"
     );
+    if (outcome === "rejected") {
+      const list = state.rejected.slice().sort((a, b) => a - b);
+      const which = list.length === 1 ? `la pregunta ${list[0]}` : `las preguntas ${list.join(", ")}`;
+      error.replaceChildren(
+        `No pudimos guardar tu respuesta a ${which}. La tenemos en este navegador: probá de nuevo o revisala. `,
+        retry,
+        " ",
+        el(
+          "button",
+          { type: "button", class: "survey-retry", onclick: () => go(QUESTIONS.findIndex((x) => x.n === list[0])) },
+          `Ir a la pregunta ${list[0]}`
+        )
+      );
+    } else {
+      error.replaceChildren(
+        "No pudimos enviar tus respuestas. Revisá tu conexión y probá de nuevo: no se perdió nada. ",
+        retry
+      );
+    }
     error.hidden = false;
   };
   const status = el("p", { class: "survey-status", role: "status", hidden: true }, "Enviando…");
@@ -413,8 +467,9 @@ function go(index) {
   show(state.index < 0 ? introScreen() : questionScreen(QUESTIONS[state.index]));
 }
 
-// Pending sends from an earlier visit go out now, in the background.
-if (state.queue.length) flush();
+// Pending sends from an earlier visit go out now, in the background; refused
+// ones get one more try per visit.
+if (state.queue.length || state.rejected.length) flushAll();
 window.addEventListener("online", () => state.queue.length && flush());
 
 function firstUnanswered() {
