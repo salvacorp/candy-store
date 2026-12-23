@@ -2,7 +2,7 @@
 // sends while leaving the survey's queue intact, including offline catch-up.
 const RATE_LIMIT_COOLDOWN_MS = 10000;
 
-export function createSendPolicy(now = Date.now) {
+export function createSendPolicy(now = () => Date.now()) {
   let limitedUntil = 0;
   return {
     canSend() {

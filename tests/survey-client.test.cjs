@@ -140,7 +140,6 @@ const cases = {
   },
 
   async "429 on the last screen: cooldown preserves the queue, then retry works"(page) {
-    await page.clock.install();
     let limited = true;
     const srv = await stub(page, (q) => (q === 12 && limited ? 429 : 204));
     await answerToLast(page);
@@ -211,6 +210,8 @@ const cases = {
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
+    // Before load, so timers and Date read by module-level code are fake too.
+    await page.clock.install();
     await page.goto(`${base}/encuesta/`);
     try {
       await run(page);
