@@ -1,0 +1,156 @@
+/*
+ * Niche survey (ATS-113): one question per screen on the landing's "Caramelo"
+ * paper. Tokens, fonts, .btn and .brand come from landing.css.
+ */
+
+/* .btn sets display, which would otherwise beat the [hidden] attribute */
+.survey-page [hidden] { display: none !important; }
+/* landing.css styles .btn for links; buttons also need the UA chrome reset */
+.survey-page button.btn { border: 0; cursor: pointer; }
+.survey-page button.btn--ghost { background: transparent; border: 1px solid var(--line-strong); }
+
+.survey-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+.survey-nav { position: sticky; }
+.survey-count {
+  font-size: 14px; color: var(--text-3); font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
+}
+
+/* Progress: the candy stripes fill as answers come in */
+.survey-progress { height: 6px; background: var(--surface-2); overflow: hidden; }
+.survey-progress__fill {
+  display: block; height: 100%; width: 100%;
+  background: var(--stripes);
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+  transition: transform 420ms var(--ease);
+}
+
+.survey {
+  flex: 1; width: 100%; max-width: 680px;
+  padding-top: clamp(28px, 6vw, 64px); padding-bottom: clamp(48px, 8vw, 96px);
+}
+
+.survey-card { display: flex; flex-direction: column; }
+.survey-card > * + * { margin-top: 16px; }
+
+.survey-eyebrow {
+  font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: 0.02em;
+}
+.survey-title {
+  font-size: clamp(28px, 5.2vw, 40px); line-height: 1.12; color: var(--text); text-wrap: balance;
+}
+.survey-title:focus { outline: none; }
+.survey-lede { font-size: 18px; color: var(--text-2); text-wrap: pretty; }
+.survey-hint { color: var(--text-3); font-size: 16px; margin-top: 8px; }
+
+.survey-back {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 12px 0 4px; margin: -8px 0 0 -4px;
+  background: none; border: 0; border-radius: 999px;
+  font: inherit; font-size: 15px; color: var(--text-2); cursor: pointer;
+}
+.survey-back:hover { color: var(--text); }
+.survey-back + * { margin-top: 8px; }
+
+/* Answers: big, full-width candy buttons */
+.survey-options { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+.survey-option {
+  position: relative;
+  display: flex; align-items: center; width: 100%;
+  min-height: 60px; padding: 14px 20px 14px 56px;
+  background: var(--surface); color: var(--text);
+  border: 1.5px solid var(--line-strong); border-radius: 18px;
+  font: inherit; font-size: 17px; line-height: 1.35; text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 160ms var(--ease), box-shadow 0.2s ease;
+}
+/* The marker: a round dot for one answer, a rounded square for several */
+.survey-option::before {
+  content: ""; position: absolute; left: 20px; top: 50%;
+  width: 22px; height: 22px; margin-top: -11px;
+  border: 2px solid var(--line-strong); border-radius: 50%;
+  background: var(--surface);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.survey-option--check::before { border-radius: 7px; }
+.survey-option:active { transform: scale(0.985); }
+@media (hover: hover) and (pointer: fine) {
+  .survey-option:hover:not(:disabled) { border-color: var(--candy); }
+}
+.survey-option[aria-pressed="true"] {
+  border-color: var(--accent); background: #fff0f4;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.survey-option[aria-pressed="true"]::before {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 5px, transparent 6px), var(--surface);
+}
+.survey-option--check[aria-pressed="true"]::before {
+  background: var(--accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
+}
+.survey-option:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Text that some options ask for ("Otro", "¿Cuál?", the contact) */
+.survey-detail { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 6px 0; padding: 0 4px; }
+.survey-detail label { font-size: 15px; font-weight: 500; color: var(--text-2); }
+.survey-detail input,
+.survey-textarea {
+  width: 100%;
+  font: inherit; font-size: 17px; color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong); border-radius: 14px;
+  padding: 14px 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.survey-detail input { min-height: 52px; }
+.survey-textarea { margin-top: 28px; min-height: 160px; resize: vertical; line-height: 1.5; }
+.survey-detail input:focus,
+.survey-textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.survey-note { font-size: 14px; color: var(--text-3); }
+
+.survey-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.survey-actions:empty { display: none; }
+.survey-cta { min-width: 160px; }
+.survey-cta:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.survey-skip { min-width: 120px; }
+
+.survey-status { color: var(--text-2); font-size: 15px; }
+.survey-error {
+  padding: 14px 16px; border-radius: 14px;
+  background: var(--accent-soft); color: #8f1f45; font-size: 15px;
+}
+.survey-retry {
+  font: inherit; font-weight: 600; color: var(--accent);
+  background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer;
+}
+
+/* Done */
+.survey-card--done { align-items: flex-start; }
+.survey-done-mark {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--stripes);
+  box-shadow: inset 0 0 0 6px var(--surface), 0 0 0 1.5px var(--line-strong);
+}
+
+/* Honeypot: off-screen, not display:none (some bots skip hidden fields) */
+.survey-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+@media (max-width: 520px) {
+  .survey-actions { flex-direction: column; }
+  .survey-actions .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .survey-screen.is-entering { animation: survey-in 360ms var(--ease) both; }
+  @keyframes survey-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .survey-progress__fill { transition: none; }
+}
