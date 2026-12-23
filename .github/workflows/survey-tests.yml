@@ -1,0 +1,33 @@
+name: Survey tests
+
+on:
+  pull_request:
+    paths:
+      - 'functions/api/survey.js'
+      - 'survey/**'
+      - 'js/survey.js'
+      - 'tests/survey*.mjs'
+      - '.github/workflows/survey-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'functions/api/survey.js'
+      - 'survey/**'
+      - 'js/survey.js'
+      - 'tests/survey*.mjs'
+      - '.github/workflows/survey-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Survey Worker and send policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/survey-worker.test.mjs tests/survey-send-policy.test.mjs

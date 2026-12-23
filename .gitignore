@@ -1,3 +1,4 @@
 .aider*
 .wrangler/
 _site/
+.dev.vars

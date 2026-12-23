@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Encuesta sobre selección — Candy Store</title>
+    <meta name="description" content="12 preguntas cortas sobre cómo se manejan hoy los procesos de selección." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#fff5f7" />
+    <meta name="color-scheme" content="light" />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32x32.png?v=3" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="../assets/img/favicon.svg?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png" />
+    <link rel="preload" href="../assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/landing.css" />
+    <link rel="stylesheet" href="../css/survey.css" />
+    <script type="module" src="../js/survey.js"></script>
+  </head>
+
+  <body class="survey-page">
+    <header class="nav survey-nav">
+      <nav class="wrap nav__inner" aria-label="Principal">
+        <a class="brand" href="../" aria-label="Candy Store, inicio">
+          <span class="brand__mark" aria-hidden="true"></span>Candy Store
+        </a>
+        <p class="survey-count" id="survey-count" aria-hidden="true"></p>
+      </nav>
+      <div
+        class="survey-progress"
+        id="survey-progress"
+        role="progressbar"
+        aria-label="Avance de la encuesta"
+        aria-valuemin="0"
+        aria-valuemax="12"
+        aria-valuenow="0"
+        hidden
+      >
+        <span class="survey-progress__fill"></span>
+      </div>
+    </header>
+
+    <main class="survey wrap" id="contenido">
+      <!-- Filled by js/survey.js. Without JS, this is what stays. -->
+      <section class="survey-screen" id="survey-root" aria-live="polite">
+        <noscript>
+          <h1 class="survey-title">Esta encuesta necesita JavaScript.</h1>
+          <p class="survey-lede">
+            Si preferís, escribinos a <a href="mailto:hola@candy-store.app">hola@candy-store.app</a>.
+          </p>
+        </noscript>
+      </section>
+
+      <!-- Honeypot: hidden from people and screen readers; bots fill it. -->
+      <div class="survey-hp" aria-hidden="true">
+        <label>No completes este campo <input type="text" id="survey-website" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+    </main>
+  </body>
+</html>
