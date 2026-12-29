@@ -28,7 +28,47 @@ test("accepts the configured origin and forwards only the expected fields", asyn
   const [url, options] = upstream.mock.calls[0].arguments;
   assert.equal(url, env.SURVEY_API_URL + "/survey/responses");
   assert.equal(options.headers["X-Survey-Secret"], env.SURVEY_WORKER_SECRET);
+  // A page from before ATS-162 sends no version: it can only have shown the first one.
   assert.deepEqual(JSON.parse(options.body), { ...answer, surveyVersion: "2026-12-22" });
+});
+
+test("forwards the version the page sent, not its own", async (t) => {
+  const upstream = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 204 }));
+  for (const surveyVersion of ["2026-12-22", "2026-01-01", "2027-03-15.b"]) {
+    const response = await onRequestPost({ request: request(JSON.stringify({ ...answer, surveyVersion })), env });
+    assert.equal(response.status, 204);
+    const [, options] = upstream.mock.calls.at(-1).arguments;
+    assert.equal(JSON.parse(options.body).surveyVersion, surveyVersion);
+  }
+});
+
+test("rejects malformed versions without calling the backend", async (t) => {
+  const upstream = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 204 }));
+  for (const surveyVersion of [12, "", " 2026", "../x", "x".repeat(41), null, {}]) {
+    const response = await onRequestPost({ request: request(JSON.stringify({ ...answer, surveyVersion })), env });
+    assert.equal(response.status, 400, JSON.stringify(surveyVersion));
+  }
+  assert.equal(upstream.mock.callCount(), 0);
+});
+
+test("passes on a 409 for a retired version so the page asks to reload", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    new Response(JSON.stringify({ message: "Survey version retired" }), { status: 409 })
+  );
+  const response = await onRequestPost({
+    request: request(JSON.stringify({ ...answer, surveyVersion: "2025-01-01" })), env,
+  });
+  assert.equal(response.status, 409);
+  assert.deepEqual(await response.json(), { message: "Survey changed" });
+});
+
+test("any other upstream 409 is not a version change", async (t) => {
+  for (const body of [JSON.stringify({ message: "Conflict" }), "not json", ""]) {
+    t.mock.method(globalThis, "fetch", async () => new Response(body, { status: 409 }));
+    const response = await onRequestPost({ request: request(JSON.stringify(answer)), env });
+    assert.equal(response.status, 502, body);
+    t.mock.restoreAll();
+  }
 });
 
 test("rejects direct Pages aliases, cross-origin requests and alternate paths", async (t) => {

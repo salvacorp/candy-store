@@ -5,7 +5,9 @@
 // Question and option ids are a contract with administration-service
 // (src/shared/schemas/SurveyResponse.ts), which decides what may be stored.
 // Change an id or add an option on both sides, and bump SURVEY_VERSION when the
-// wording changes, so answers are never mixed across versions.
+// wording changes, so answers are never mixed across versions. Each answer is
+// stored with the SURVEY_VERSION of the page that showed it (ATS-162), so the
+// backend must accept a new version before this file ships it.
 
 export const SURVEY_VERSION = "2026-12-22";
 

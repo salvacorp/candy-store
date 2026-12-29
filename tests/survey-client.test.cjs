@@ -33,15 +33,17 @@ function serve() {
 async function stub(page, reply) {
   const attempts = {};
   const saved = {};
+  const versions = new Set();
   await page.route("**/api/survey", async (route) => {
     const body = JSON.parse(route.request().postData());
     const q = body.question;
     attempts[q] = (attempts[q] ?? 0) + 1;
+    versions.add(body.surveyVersion);
     const status = reply(q, attempts[q]);
     if (status === 204) saved[q] = body.answer;
     await route.fulfill({ status, body: status === 204 ? "" : "{}", contentType: "application/json" });
   });
-  return { attempts, saved };
+  return { attempts, saved, versions };
 }
 
 const opt = (page, name) => page.getByRole("button", { name, exact: true });
@@ -89,6 +91,37 @@ const cases = {
     await opt(page, "No, gracias").click();
     await thanks(page).waitFor();
     check("12 answers saved", Object.keys(srv.saved).length === 12, JSON.stringify(Object.keys(srv.saved)));
+    check("draft cleared", (await draft(page)) === null);
+    check("every send carries the page's version", JSON.stringify([...srv.versions]) === '["2026-12-22"]', JSON.stringify([...srv.versions]));
+  },
+
+  async "409 mid-survey: draft dropped, the page asks to reload"(page) {
+    const srv = await stub(page, (q) => (q >= 3 ? 409 : 204));
+    await opt(page, "Empezar").click();
+    await opt(page, "Soy recruiter freelance o independiente").click();
+    await opt(page, "4 a 10").click();
+    await opt(page, "2 o 3").click();
+    const heading = page.getByRole("heading", { name: "La encuesta cambió" });
+    await heading.waitFor();
+    check("earlier answers were saved", srv.saved[1] != null && srv.saved[2] != null);
+    check("draft cleared", (await draft(page)) === null);
+    check("progress hidden", await page.locator("#survey-progress").isHidden());
+    // Nothing more goes out, and the draft does not come back.
+    await page.clock.fastForward(30000);
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    check("no further sends", srv.attempts[3] === 1 && srv.attempts[4] === undefined, JSON.stringify(srv.attempts));
+    check("draft still cleared", (await draft(page)) === null);
+    await opt(page, "Recargar").click();
+    await opt(page, "Empezar").waitFor();
+    check("reload starts fresh", (await draft(page))?.index === -1);
+  },
+
+  async "409 on the last screen: reload notice instead of an error"(page) {
+    await stub(page, (q) => (q === 12 ? 409 : 204));
+    await answerToLast(page);
+    await opt(page, "No, gracias").click();
+    await page.getByRole("heading", { name: "La encuesta cambió" }).waitFor();
+    check("thanks not shown", !(await thanks(page).isVisible()));
     check("draft cleared", (await draft(page)) === null);
   },
 

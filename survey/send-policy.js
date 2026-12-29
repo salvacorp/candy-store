@@ -21,6 +21,8 @@ export function createSendPolicy(now = () => Date.now()) {
         return "limited";
       }
       if (response.status === 204) return "saved";
+      // The survey this page shows no longer takes answers (ATS-162).
+      if (response.status === 409) return "outdated";
       if (response.status === 408 || response.status >= 500) return "retry";
       if (response.status >= 400) return "rejected";
       return "retry"; // any other 2xx/3xx is not a confirmed save

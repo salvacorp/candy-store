@@ -43,3 +43,9 @@ test("only 204 is saved; permanent 4xx are rejected and transient failures retry
     assert.equal(policy.classify(new Response(null, { status })), outcome);
   }
 });
+
+test("409 means the page's survey version is retired", () => {
+  const policy = createSendPolicy();
+  assert.equal(policy.classify(new Response(null, { status: 409 })), "outdated");
+  assert.equal(policy.canSend(), true);
+});

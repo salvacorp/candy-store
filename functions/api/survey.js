@@ -11,12 +11,18 @@
 //   SURVEY_WORKER_SECRET  shared secret, same value as the backend's SSM param
 //   SURVEY_ALLOWED_ORIGIN exact origin for this deployment (no trailing slash)
 
-import { QUESTIONS, SURVEY_VERSION, normalizeChannel } from "../../survey/questions.js";
+import { QUESTIONS, normalizeChannel } from "../../survey/questions.js";
 
 // One answer at most: an open text of 2000 characters can take ~8 KB in UTF-8.
 const MAX_BODY_BYTES = 16384;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KNOWN = new Set(QUESTIONS.map((q) => q.n));
+// The page sends the version it was built with, and that is what gets stored
+// (ATS-162): a tab left open across a deploy keeps its own version. The backend
+// decides which versions it accepts. Pages from before ATS-162 send none; the
+// only version they could have shown is the first one.
+const LEGACY_SURVEY_VERSION = "2026-12-22";
+const VERSION_RE = /^[0-9A-Za-z][0-9A-Za-z.-]{0,39}$/;
 
 const reply = (status, message, extraHeaders = {}) =>
   new Response(message ? JSON.stringify({ message }) : null, {
@@ -49,6 +55,14 @@ async function readLimitedBody(request) {
   }
 }
 
+async function isRetiredVersion(upstream) {
+  try {
+    return (await upstream.json())?.message === "Survey version retired";
+  } catch {
+    return false;
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   const url = new URL(request.url);
   if (url.pathname !== "/api/survey") return reply(404, "Not found");
@@ -78,14 +92,20 @@ export async function onRequestPost({ request, env }) {
   // Honeypot: a hidden field people never see. Pretend success so bots move on.
   if (body.website) return reply(204);
 
-  if (!UUID_RE.test(String(body.sessionId)) || !KNOWN.has(body.question)) {
+  const surveyVersion = body.surveyVersion === undefined ? LEGACY_SURVEY_VERSION : body.surveyVersion;
+  if (
+    !UUID_RE.test(String(body.sessionId)) ||
+    !KNOWN.has(body.question) ||
+    typeof surveyVersion !== "string" ||
+    !VERSION_RE.test(surveyVersion)
+  ) {
     return reply(400, "Invalid payload");
   }
 
   // Forward only the known fields; the backend rejects anything it doesn't expect.
   const forward = {
     sessionId: body.sessionId,
-    surveyVersion: SURVEY_VERSION,
+    surveyVersion,
     channel: normalizeChannel(body.channel),
     question: body.question,
     answer: body.answer,
@@ -105,6 +125,11 @@ export async function onRequestPost({ request, env }) {
   // The backend body never reaches the browser; only the outcome does.
   if (upstream.status === 204) return reply(204);
   if (upstream.status === 400) return reply(400, "Invalid answer");
+  // The page's version no longer takes answers: the page drops its draft and
+  // asks to reload, so only the backend's explicit retired-version 409 counts.
+  if (upstream.status === 409 && (await isRetiredVersion(upstream))) {
+    return reply(409, "Survey changed");
+  }
   if (upstream.status === 429) {
     const retryAfter = upstream.headers.get("Retry-After");
     return reply(429, "Too many requests", retryAfter ? { "Retry-After": retryAfter } : {});
