@@ -9,7 +9,9 @@
 // `rejected`, so they can't block the rest, and get another try on the last
 // screen. The last screen shows the thanks only when nothing is left unsent;
 // then the draft is cleared, so a second person on the same browser starts a
-// fresh session.
+// fresh session. Every answer carries the SURVEY_VERSION this page was built
+// with; if the server says that version no longer takes answers (409), the
+// draft is dropped and the page asks to reload.
 
 import { INTRO, LIMITS, QUESTIONS, SURVEY_VERSION, normalizeChannel } from "../survey/questions.js";
 import { createSendPolicy } from "../survey/send-policy.js";
@@ -42,7 +44,12 @@ function loadDraft() {
   return null;
 }
 
+// Set when the server no longer takes this page's version: nothing more is
+// saved or sent, and every screen becomes the reload notice.
+let outdated = false;
+
 function saveDraft() {
+  if (outdated) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -92,6 +99,7 @@ async function postAnswer(n) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       sessionId: state.sessionId,
+      surveyVersion: SURVEY_VERSION,
       channel: state.channel,
       question: n,
       answer: state.answers[n],
@@ -106,6 +114,7 @@ async function postAnswer(n) {
 // queued), "limited" during the WAF cooldown, or "rejected" when the queue
 // is empty but some answers were refused.
 function flush() {
+  if (outdated) return Promise.resolve("outdated");
   if (flushing) return flushing;
   flushing = (async () => {
     try {
@@ -118,6 +127,10 @@ function flush() {
           outcome = "retry";
         }
         if (outcome === "retry" || outcome === "limited") return outcome;
+        if (outcome === "outdated") {
+          markOutdated();
+          return outcome;
+        }
         // Only the head was in flight; a newer copy of the same answer queued
         // meanwhile sits further back and still goes out.
         state.queue.shift();
@@ -134,6 +147,15 @@ function flush() {
     }
   })();
   return flushing;
+}
+
+function markOutdated() {
+  if (outdated) return;
+  clearDraft();
+  outdated = true;
+  progress.hidden = true;
+  count.textContent = "";
+  show(outdatedScreen());
 }
 
 // Gives refused answers one more try (a 4xx can be transient, e.g. right
@@ -269,6 +291,7 @@ function questionScreen(q) {
     await flushing;
     const outcome = await flushAll();
     status.hidden = true;
+    if (outcome === "outdated") return; // markOutdated already replaced the screen
     if (outcome === "done") {
       clearDraft();
       show(thanksScreen());
@@ -457,9 +480,28 @@ function thanksScreen() {
   );
 }
 
+function outdatedScreen() {
+  return el(
+    "div",
+    { class: "survey-card" },
+    el("h1", { class: "survey-title", tabindex: "-1" }, "La encuesta cambió"),
+    el(
+      "p",
+      { class: "survey-lede" },
+      "Actualizamos las preguntas mientras respondías y esta versión ya no se puede enviar. Recargá la página para seguir con la nueva: lo que ya mandaste quedó guardado."
+    ),
+    el(
+      "div",
+      { class: "survey-actions" },
+      el("button", { type: "button", class: "btn btn--primary survey-cta", onclick: () => location.reload() }, "Recargar")
+    )
+  );
+}
+
 // ─── Navigation ──────────────────────────────────────────────────────────────
 
 function go(index) {
+  if (outdated) return;
   state.index = Math.max(-1, Math.min(index, TOTAL - 1));
   saveDraft();
   const answered = Object.keys(state.answers).length;
