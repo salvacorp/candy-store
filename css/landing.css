@@ -396,6 +396,15 @@ h1, h2, h3, .statement .line, .price, .address__url, .role dt, .features__title,
 .totop { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text-2); text-decoration: none; }
 .totop span { transition: transform 0.25s var(--ease); }
 .totop:hover { color: var(--text); }
+/* Between the stacked mobile rows and full desktop the 600px table no longer fits next to the
+   sidebar: slim the sidebar and drop the "Búsqueda" column instead of scrolling the table. */
+@media (min-width: 721px) and (max-width: 999px) {
+  .sidebar { flex-basis: 150px; padding: 18px 10px; }
+  .panel { padding: 22px 20px; }
+  .table__grid { min-width: 0; }
+  .row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .row > :nth-child(2) { display: none; }
+}
 @media (max-width: 720px) {
   :root { --section: 96px; --block: 32px; }
   .wrap { padding-left: 20px; padding-right: 20px; }
