@@ -39,10 +39,11 @@
     <script src="./js/landing.js" defer onerror="document.documentElement.classList.remove('js')"></script>
   </head>
 
-  <body>
+  <body id="top">
     <a class="skip" href="#contenido">Saltar al contenido</a>
 
-    <header class="nav" id="top">
+    <!-- #top lives on <body>: the sticky header is always in view, so linking to it never scrolls -->
+    <header class="nav">
       <nav class="wrap nav__inner" aria-label="Principal">
         <a class="brand" href="./" aria-label="Candy Store, inicio">
           <span class="brand__mark" aria-hidden="true"></span>Candy Store
